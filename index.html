@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Time Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --soft: #f3f4f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+    p.sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      background: white;
+    }
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .section-title {
+      margin: 22px 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .results {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .results { grid-template-columns: 1fr; }
+    }
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fafafa;
+    }
+    .result-box h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: normal;
+    }
+    .big {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .message, .copy-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--soft);
+      line-height: 1.6;
+    }
+    .footer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .copy-btn {
+      background: #374151;
+      margin-top: 12px;
+    }
+    .inline-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Time Left to Be Happy</h1>
+      <p class="sub">This is a simple awareness tool. It uses your country’s average life expectancy, then shows how much time may be left after sleep and work. BMI is shown only as a health indicator, not as a lifespan prediction.</p>
+
+      <div class="section-title">Basic Details</div>
+      <div class="grid">
+        <div>
+          <label for="country">Country</label>
+          <select id="country"></select>
+          <div class="inline-note" id="lifeNote">Average life expectancy will appear here.</div>
+        </div>
+        <div>
+          <label for="age">Current age</label>
+          <input id="age" type="number" min="0" max="120" value="30" />
+        </div>
+        <div>
+          <label for="sleep">Sleep hours per day</label>
+          <input id="sleep" type="number" min="0" max="24" step="0.5" value="8" />
+        </div>
+        <div>
+          <label for="work">Work hours per day</label>
+          <input id="work" type="number" min="0" max="24" step="0.5" value="8" />
+        </div>
+      </div>
+
+      <div class="section-title">Optional BMI</div>
+      <div class="grid">
+        <div>
+          <label for="height">Height (cm)</label>
+          <input id="height" type="number" min="50" max="250" value="" placeholder="Optional" />
+        </div>
+        <div>
+          <label for="weight">Weight (kg)</label>
+          <input id="weight" type="number" min="10" max="400" value="" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="small">BMI is only a rough health indicator. It does not decide your life expectancy in this calculator.</div>
+
+      <button onclick="calculate()">Calculate</button>
+
+      <div class="results">
+        <div class="result-box">
+          <h3>Country life expectancy</h3>
+          <p class="big" id="lifeExpectancy">60</p>
+        </div>
+        <div class="result-box">
+          <h3>Years left</h3>
+          <p class="big" id="yearsLeft">30</p>
+        </div>
+        <div class="result-box">
+          <h3>Days left</h3>
+          <p class="big" id="daysLeft">10,950</p>
+        </div>
+        <div class="result-box">
+          <h3>Days lost to sleep</h3>
+          <p class="big" id="sleepDays">3,650</p>
+        </div>
+        <div class="result-box">
+          <h3>Days lost to work</h3>
+          <p class="big" id="workDays">3,650</p>
+        </div>
+        <div class="result-box">
+          <h3>BMI</h3>
+          <p class="big" id="bmiValue">-</p>
+          <div class="small" id="bmiText">Optional</div>
+        </div>
+        <div class="result-box full">
+          <h3>Approx free days left</h3>
+          <p class="big" id="freeDays">3,650</p>
+        </div>
+      </div>
+
+      <div class="message" id="message">
+        You still have time left. Use it properly. Stay happy while you can.
+      </div>
+
+      <div class="copy-box">
+        <strong>Share text</strong>
+        <div id="shareText" style="margin-top: 10px; white-space: pre-line;"></div>
+        <button class="copy-btn" onclick="copyShareText()">Copy text</button>
+      </div>
+
+      <div class="footer">
+        This calculator is for reflection only. Country averages are not personal predictions. Health, lifestyle, genetics, healthcare, accidents, and many other things affect actual lifespan.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const countryData = {
+      "India": 67,
+      "United Arab Emirates": 79,
+      "United States": 77,
+      "United Kingdom": 81,
+      "Canada": 82,
+      "Australia": 83,
+      "Saudi Arabia": 78,
+      "Qatar": 80,
+      "Oman": 78,
+      "Kuwait": 79,
+      "Bahrain": 79,
+      "Egypt": 70,
+      "Pakistan": 67,
+      "Bangladesh": 73,
+      "Nepal": 69,
+      "Sri Lanka": 76,
+      "Philippines": 71,
+      "Indonesia": 71,
+      "Malaysia": 76,
+      "Singapore": 83,
+      "Germany": 81,
+      "France": 82,
+      "Italy": 83,
+      "Spain": 83,
+      "Japan": 84,
+      "China": 78,
+      "South Africa": 64,
+      "Nigeria": 55,
+      "Brazil": 75,
+      "Russia": 72
+    };
+
+    const countrySelect = document.getElementById('country');
+
+    function populateCountries() {
+      Object.keys(countryData).sort().forEach(country => {
+        const option = document.createElement('option');
+        option.value = country;
+        option.textContent = country;
+        if (country === 'India') option.selected = true;
+        countrySelect.appendChild(option);
+      });
+      updateLifeNote();
+    }
+
+    function updateLifeNote() {
+      const country = countrySelect.value;
+      const life = countryData[country];
+      document.getElementById('lifeNote').innerText = 'Average life expectancy for ' + country + ': ' + life + ' years';
+      document.getElementById('lifeExpectancy').innerText = life;
+    }
+
+    function formatNumber(num) {
+      return Math.round(num).toLocaleString();
+    }
+
+    function getBMIText(bmi) {
+      if (bmi < 18.5) return 'Underweight';
+      if (bmi < 25) return 'Normal';
+      if (bmi < 30) return 'Overweight';
+      return 'Obese';
+    }
+
+    function calculateBMI() {
+      const height = parseFloat(document.getElementById('height').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+
+      if (!height || !weight) {
+        document.getElementById('bmiValue').innerText = '-';
+        document.getElementById('bmiText').innerText = 'Optional';
+        return null;
+      }
+
+      const heightM = height / 100;
+      const bmi = weight / (heightM * heightM);
+      document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+      document.getElementById('bmiText').innerText = getBMIText(bmi);
+      return bmi;
+    }
+
+    function calculate() {
+      const country = countrySelect.value;
+      const life = countryData[country];
+      const age = parseFloat(document.getElementById('age').value) || 0;
+      const sleep = parseFloat(document.getElementById('sleep').value) || 0;
+      const work = parseFloat(document.getElementById('work').value) || 0;
+
+      if (life <= age) {
+        document.getElementById('message').innerText = 'Your current age is already above or equal to the selected country average life expectancy.';
+        document.getElementById('shareText').innerText = 'Please enter a lower age or choose another country.';
+        calculateBMI();
+        return;
+      }
+
+      if (sleep + work > 24) {
+        document.getElementById('message').innerText = 'Sleep hours and work hours together cannot be more than 24.';
+        document.getElementById('shareText').innerText = 'Please correct the sleep and work hours.';
+        calculateBMI();
+        return;
+      }
+
+      const yearsLeft = life - age;
+      const daysLeft = yearsLeft * 365;
+      const sleepDays = daysLeft * (sleep / 24);
+      const workDays = daysLeft * (work / 24);
+      const freeDays = daysLeft - sleepDays - workDays;
+      const bmi = calculateBMI();
+
+      document.getElementById('lifeExpectancy').innerText = life;
+      document.getElementById('yearsLeft').innerText = formatNumber(yearsLeft);
+      document.getElementById('daysLeft').innerText = formatNumber(daysLeft);
+      document.getElementById('sleepDays').innerText = formatNumber(sleepDays);
+      document.getElementById('workDays').innerText = formatNumber(workDays);
+      document.getElementById('freeDays').innerText = formatNumber(freeDays);
+
+      let line = 'Based on your country average, you may have about ' + formatNumber(freeDays) + ' free days left after sleep and work. Use them well. Stay happy.';
+      if (freeDays < 2000) {
+        line = 'Your actually free time looks very limited after sleep and work. Stop wasting it. Stay happy while you still can.';
+      } else if (freeDays < 4000) {
+        line = 'You still have some real free time left, but not as much as you think. Use it well and stay happy.';
+      }
+      document.getElementById('message').innerText = line;
+
+      let share = 'Country: ' + country + '\n';
+      share += 'Average life expectancy: ' + life + ' years\n';
+      share += 'Current age: ' + age + '\n';
+      share += 'Sleep: ' + sleep + ' hours/day\n';
+      share += 'Work: ' + work + ' hours/day\n';
+      share += 'Years left: ' + formatNumber(yearsLeft) + '\n';
+      share += 'Days left: ' + formatNumber(daysLeft) + '\n';
+      share += 'Days lost to sleep: ' + formatNumber(sleepDays) + '\n';
+      share += 'Days lost to work: ' + formatNumber(workDays) + '\n';
+      share += 'Approx free days left: ' + formatNumber(freeDays) + '\n';
+      if (bmi !== null) {
+        share += 'BMI: ' + bmi.toFixed(1) + ' (' + getBMIText(bmi) + ')\n';
+      }
+      share += '\nLife is shorter than it looks. Stay happy.';
+
+      document.getElementById('shareText').innerText = share;
+    }
+
+    function copyShareText() {
+      const text = document.getElementById('shareText').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied');
+      });
+    }
+
+    countrySelect.addEventListener('change', () => {
+      updateLifeNote();
+      calculate();
+    });
+
+    populateCountries();
+    calculate();
+  </script>
+</body>
+</html>
